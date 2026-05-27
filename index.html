@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA World Cup 2026™ — On Location Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0A0A0A;
+  --dark:#141414;
+  --card:#1C1C1C;
+  --border:#2A2A2A;
+  --gold:#C9A84C;
+  --lime:#C8F135;
+  --white:#FFFFFF;
+  --muted:#888888;
+  --purple:#7B61FF;
+  --red:#E8302A;
+  --blue:#3B82F6;
+  --green:#22C55E;
+  --orange:#F97316;
+  --teal:#0EA5E9;
+  --font-display:'Barlow Condensed',sans-serif;
+  --font-body:'Barlow',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--black);
+  color:var(--white);
+  font-family:var(--font-body);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+button{cursor:pointer;font-family:var(--font-body);border:none;background:none}
+input{font-family:var(--font-body)}
+
+/* ── LOADING SCREEN ─────────────────────────── */
+#loading{
+  position:fixed;inset:0;background:var(--black);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:9999;transition:opacity .5s;
+}
+#loading.fade{opacity:0;pointer-events:none}
+.load-badge{
+  background:var(--lime);color:var(--black);
+  font-family:var(--font-display);font-weight:800;font-size:48px;
+  width:100px;height:120px;border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin-bottom:24px;animation:pulse 1.5s ease-in-out infinite;
+}
+.load-badge span{font-size:13px;font-weight:600;letter-spacing:2px}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.load-text{font-family:var(--font-display);font-size:18px;font-weight:600;color:var(--muted);letter-spacing:3px}
+
+/* ── LOGIN SCREEN ─────────────────────────────── */
+#login{
+  display:none;min-height:100vh;
+  background:var(--black);
+  align-items:center;justify-content:center;
+}
+#login.show{display:flex}
+.login-box{
+  width:100%;max-width:420px;padding:0 24px;
+}
+.login-logo{
+  background:var(--lime);color:var(--black);
+  font-family:var(--font-display);font-weight:800;font-size:36px;
+  width:72px;height:88px;border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin-bottom:32px;
+}
+.login-logo span{font-size:10px;font-weight:700;letter-spacing:2px}
+.login-box h1{
+  font-family:var(--font-display);font-size:42px;font-weight:800;
+  line-height:1.1;margin-bottom:8px;
+}
+.login-box h1 em{color:var(--lime);font-style:normal}
+.login-box p{font-size:14px;color:var(--muted);margin-bottom:32px}
+.login-label{font-size:12px;font-weight:600;letter-spacing:1px;color:var(--muted);margin-bottom:8px;display:block}
+.login-input{
+  width:100%;padding:14px 16px;
+  background:var(--dark);border:1px solid var(--border);
+  border-radius:10px;color:var(--white);font-size:15px;
+  outline:none;transition:border-color .2s;margin-bottom:12px;
+}
+.login-input:focus{border-color:var(--lime)}
+.login-btn{
+  width:100%;padding:15px;
+  background:var(--lime);color:var(--black);
+  border-radius:10px;font-size:15px;font-weight:700;font-family:var(--font-display);
+  letter-spacing:1px;transition:opacity .2s;margin-bottom:16px;
+}
+.login-btn:hover{opacity:.9}
+.login-hint{font-size:12px;color:var(--muted);text-align:center}
+.login-hint strong{color:var(--white)}
+
+/* ── APP SHELL ──────────────────────────────── */
+#app{display:none}
+#app.show{display:block}
+
+/* ── TOP NAV ──────────────────────────────────── */
+.topnav{
+  background:var(--black);border-bottom:1px solid var(--border);
+  padding:12px 20px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:100;
+}
+.topnav-logo{display:flex;align-items:center;gap:10px}
+.topnav-badge{
+  background:var(--lime);color:var(--black);
+  font-family:var(--font-display);font-weight:800;font-size:11px;
+  padding:4px 10px;border-radius:20px;letter-spacing:1px;
+}
+.topnav-title{
+  font-family:var(--font-display);font-size:16px;
+  font-weight:700;letter-spacing:.5px;color:var(--white);
+}
+.topnav-right{display:flex;align-items:center;gap:12px}
+.topnav-user{font-size:13px;color:var(--muted)}
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--purple);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#EEEDFE;
+  cursor:pointer;
+}
+
+/* ── SCREENS ─────────────────────────────────── */
+.screen{display:none;animation:fadeIn .25s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HOME SCREEN ──────────────────────────────── */
+.hero{
+  padding:32px 20px 28px;
+  background:var(--dark);border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;top:-60px;right:-60px;
+  width:260px;height:260px;opacity:.06;
+}
+.hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;color:var(--lime);margin-bottom:8px}
+.hero-name{
+  font-family:var(--font-display);font-size:36px;font-weight:800;
+  line-height:1.1;margin-bottom:4px;
+}
+.hero-name em{color:var(--lime);font-style:normal}
+.hero-sub{font-size:14px;color:var(--muted);margin-bottom:24px}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hstat{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:12px;text-align:center;
+}
+.hstat .n{font-family:var(--font-display);font-size:26px;font-weight:800;color:var(--lime)}
+.hstat .l{font-size:11px;color:var(--muted);margin-top:2px}
+
+.section-label{
+  padding:20px 20px 12px;
+  font-family:var(--font-display);font-size:18px;font-weight:700;
+  letter-spacing:.5px;color:var(--white);
+}
+.modules-list{padding:0 20px 100px;display:flex;flex-direction:column;gap:10px}
+
+.mod-card{
+  background:var(--dark);border:1px solid var(--border);
+  border-radius:12px;padding:16px;
+  display:flex;align-items:center;gap:14px;
+  cursor:pointer;transition:all .2s;
+}
+.mod-card:hover{border-color:var(--gold);background:var(--card)}
+.mod-icon-wrap{
+  width:48px;height:48px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.mod-info{flex:1;min-width:0}
+.mod-name{font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:2px}
+.mod-meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+.mod-prog{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.mod-bar{height:100%;border-radius:2px;transition:width .5s}
+.mod-chip{
+  font-size:11px;font-weight:700;padding:4px 10px;
+  border-radius:20px;flex-shrink:0;font-family:var(--font-display);letter-spacing:.5px;
+}
+
+/* ── MODULE VIEWER ────────────────────────────── */
+.viewer-nav{
+  background:var(--black);border-bottom:1px solid var(--border);
+  padding:12px 20px;display:flex;align-items:center;gap:12px;
+  position:sticky;top:57px;z-index:90;
+}
+.back-btn{
+  display:flex;align-items:center;gap:6px;
+  font-size:13px;color:var(--muted);padding:6px 0;
+  transition:color .15s;
+}
+.back-btn:hover{color:var(--white)}
+.back-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.viewer-title{font-family:var(--font-display);font-size:16px;font-weight:700;flex:1;color:var(--white)}
+.viewer-prog{font-size:12px;color:var(--muted)}
+
+.slide-wrap{padding:20px 20px 0}
+.slide{
+  background:var(--dark);border:1px solid var(--border);
+  border-radius:14px;padding:24px;min-height:300px;
+}
+.slide-tag{
+  display:inline-block;font-size:11px;font-weight:700;
+  padding:3px 10px;border-radius:20px;
+  font-family:var(--font-display);letter-spacing:.5px;
+  margin-bottom:14px;
+}
+.slide-title{
+  font-family:var(--font-display);font-size:28px;font-weight:800;
+  line-height:1.2;margin-bottom:10px;
+}
+.slide-body{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:16px}
+.slide-points{display:flex;flex-direction:column;gap:10px}
+.slide-pt{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5;color:var(--white)}
+.pt-dot{
+  width:22px;height:22px;border-radius:50%;
+  flex-shrink:0;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;
+}
+.pt-dot svg{width:8px;height:8px}
+
+.slide-controls{
+  padding:16px 20px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.slide-dots{display:flex;gap:6px;align-items:center}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:background .2s}
+.sdot.on{background:var(--gold);width:18px;border-radius:4px}
+.ctrl-btns{display:flex;gap:8px}
+.ctrl-btn{
+  padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;
+  font-family:var(--font-display);letter-spacing:.5px;
+  display:flex;align-items:center;gap:6px;transition:all .15s;
+}
+.ctrl-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5}
+.ctrl-prev{background:var(--card);color:var(--muted);border:1px solid var(--border)}
+.ctrl-prev:hover:not(:disabled){color:var(--white)}
+.ctrl-prev:disabled{opacity:.3}
+.ctrl-next{background:var(--gold);color:var(--black)}
+.ctrl-next:hover{background:#d4ae58}
+.ctrl-quiz{background:var(--lime);color:var(--black)}
+
+/* ── QUIZ ──────────────────────────────────────── */
+.quiz-wrap{padding:20px 20px 100px}
+.quiz-intro-card{
+  background:var(--dark);border:1px solid var(--border);
+  border-radius:14px;padding:28px;text-align:center;margin-bottom:20px;
+}
+.quiz-intro-card h2{font-family:var(--font-display);font-size:32px;font-weight:800;margin-bottom:8px}
+.quiz-intro-card p{font-size:14px;color:var(--muted)}
+.qcard{background:var(--dark);border:1px solid var(--border);border-radius:14px;padding:20px}
+.q-top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.q-mod-tag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;font-family:var(--font-display);letter-spacing:.5px}
+.q-count{font-size:12px;color:var(--muted);margin-left:auto}
+.q-pbar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:16px}
+.q-pfill{height:100%;background:var(--purple);border-radius:2px;transition:width .3s}
+.q-text{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.35;margin-bottom:16px}
+.q-options{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.qopt{
+  padding:12px 16px;border-radius:8px;
+  border:1px solid var(--border);background:var(--card);
+  text-align:left;font-size:14px;color:var(--white);
+  transition:all .15s;
+}
+.qopt:hover:not(:disabled){border-color:var(--purple);background:#1A1830}
+.qopt.correct{background:#0D2318;border-color:#22C55E;color:#86efac}
+.qopt.wrong{background:#1F0D0D;border-color:#E8302A;color:#fca5a5}
+.qopt.reveal{background:#1A1830;border-color:var(--purple);color:#c4b5fd}
+.q-feedback{
+  padding:12px 16px;border-radius:8px;
+  font-size:13px;line-height:1.5;margin-bottom:12px;
+}
+.q-feedback.ok{background:#0D2318;border:1px solid #22C55E;color:#86efac}
+.q-feedback.ko{background:#1F0D0D;border:1px solid #E8302A;color:#fca5a5}
+.q-foot{display:flex;justify-content:space-between;align-items:center}
+.q-score-label{font-size:13px;color:var(--muted)}
+
+/* ── RESULT ──────────────────────────────────── */
+.result-wrap{padding:28px 20px 100px;text-align:center}
+.result-circle{
+  width:120px;height:120px;border-radius:50%;
+  border:3px solid var(--gold);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin:0 auto 16px;
+}
+.result-num{font-family:var(--font-display);font-size:42px;font-weight:800;color:var(--gold);line-height:1}
+.result-denom{font-size:13px;color:var(--muted)}
+.result-pct{font-size:16px;font-weight:600;color:var(--white);margin-bottom:6px}
+.result-msg{font-size:14px;color:var(--muted);margin-bottom:28px}
+.cert-card{
+  background:var(--dark);border:1px solid var(--gold);
+  border-radius:14px;padding:24px;margin:0 auto 24px;
+  max-width:400px;text-align:center;position:relative;overflow:hidden;
+}
+.cert-stripe{
+  position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--lime),var(--gold),var(--purple));
+}
+.cert-icon{font-size:36px;margin:8px 0 12px}
+.cert-eyebrow{font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:6px}
+.cert-name{font-family:var(--font-display);font-size:24px;font-weight:800;margin-bottom:4px}
+.cert-role{font-size:13px;color:var(--muted);margin-bottom:16px}
+.cert-badge{
+  display:inline-block;background:var(--lime);color:var(--black);
+  font-family:var(--font-display);font-weight:800;font-size:14px;
+  padding:7px 20px;border-radius:20px;letter-spacing:.5px;
+}
+.result-btns{display:flex;flex-direction:column;gap:8px;max-width:320px;margin:0 auto}
+.r-btn{
+  padding:14px;border-radius:10px;
+  font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:.5px;
+}
+.r-btn-primary{background:var(--lime);color:var(--black)}
+.r-btn-secondary{background:var(--card);color:var(--white);border:1px solid var(--border)}
+
+/* ── PROFILE ──────────────────────────────────── */
+.profile-wrap{padding:20px 20px 100px}
+.profile-hero{
+  background:var(--dark);border:1px solid var(--border);
+  border-radius:14px;padding:20px;
+  display:flex;align-items:center;gap:16px;margin-bottom:16px;
+}
+.profile-av{
+  width:60px;height:60px;border-radius:50%;
+  background:var(--purple);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:22px;font-weight:800;color:#EEEDFE;
+  flex-shrink:0;
+}
+.profile-name{font-family:var(--font-display);font-size:22px;font-weight:800;margin-bottom:2px}
+.profile-role{font-size:13px;color:var(--muted)}
+.profile-venue{font-size:13px;color:var(--gold);margin-top:2px}
+.stat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.stat-box{
+  background:var(--dark);border:1px solid var(--border);
+  border-radius:10px;padding:14px;text-align:center;
+}
+.stat-box .v{font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--lime)}
+.stat-box .l{font-size:11px;color:var(--muted);margin-top:2px}
+.prog-section-title{font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:10px;letter-spacing:.3px}
+.prog-list{display:flex;flex-direction:column;gap:8px}
+.prog-row{
+  background:var(--dark);border:1px solid var(--border);
+  border-radius:10px;padding:12px 14px;
+  display:flex;align-items:center;gap:12px;
+}
+.prog-icon{font-size:18px;width:32px;text-align:center}
+.prog-info{flex:1;min-width:0}
+.prog-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.prog-bar-wrap{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-bar-fill{height:100%;border-radius:2px}
+.prog-pct{font-size:12px;font-weight:700;min-width:36px;text-align:right}
+
+/* ── BOTTOM NAV ───────────────────────────────── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--dark);border-top:1px solid var(--border);
+  display:flex;padding:8px 0 12px;z-index:100;
+  max-width:480px;margin:0 auto;
+}
+.bnav{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:10px;font-family:var(--font-display);letter-spacing:.5px;
+  color:var(--muted);padding:4px;transition:color .15s;
+}
+.bnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.bnav.on{color:var(--lime)}
+.main-container{max-width:480px;margin:0 auto;position:relative}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="load-badge">26<span>FIFA</span></div>
+  <div class="load-text">LOADING TRAINING</div>
+</div>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-box">
+    <div class="login-logo">26<span>FIFA</span></div>
+    <h1>On Location<br><em>Training Hub</em></h1>
+    <p>FIFA World Cup 2026™ — Official Staff Training</p>
+    <label class="login-label">YOUR NAME</label>
+    <input class="login-input" id="ln-name" placeholder="e.g. Jordan Smith" type="text">
+    <label class="login-label">ACCESS CODE</label>
+    <input class="login-input" id="ln-code" placeholder="Enter your access code" type="password">
+    <button class="login-btn" onclick="doLogin()">START TRAINING →</button>
+    <div class="login-hint">Demo code: <strong>FWC2026</strong></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="main-container">
+    <nav class="topnav">
+      <div class="topnav-logo">
+        <span class="topnav-badge">26 FIFA</span>
+        <span class="topnav-title">On Location Training</span>
+      </div>
+      <div class="topnav-right">
+        <span class="topnav-user" id="nav-user"></span>
+        <div class="avatar" id="nav-avatar" onclick="showProfile()"></div>
+      </div>
+    </nav>
+
+    <!-- HOME -->
+    <div class="screen active" id="sc-home">
+      <div class="hero">
+        <svg class="hero-bg" viewBox="0 0 260 260"><circle cx="200" cy="60" r="120" fill="none" stroke="white" stroke-width="1"/><circle cx="200" cy="60" r="90" fill="none" stroke="white" stroke-width="1"/><circle cx="200" cy="60" r="60" fill="none" stroke="white" stroke-width="1"/></svg>
+        <div class="hero-eyebrow">FIFA WORLD CUP 2026™</div>
+        <div class="hero-name">Welcome back,<br><em id="hero-name">—</em></div>
+        <div class="hero-sub">Continue your training — match day is coming</div>
+        <div class="hero-stats">
+          <div class="hstat"><div class="n" id="stat-done">0</div><div class="l">Completed</div></div>
+          <div class="hstat"><div class="n" id="stat-pct">0%</div><div class="l">Progress</div></div>
+          <div class="hstat"><div class="n" id="stat-quiz">—</div><div class="l">Quiz avg</div></div>
+        </div>
+      </div>
+      <div class="section-label">Your modules</div>
+      <div class="modules-list" id="modules-list"></div>
+    </div>
+
+    <!-- MODULE VIEWER -->
+    <div class="screen" id="sc-module">
+      <div class="viewer-nav">
+        <button class="back-btn" onclick="goHome()">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </button>
+        <span class="viewer-title" id="viewer-title"></span>
+        <span class="viewer-prog" id="viewer-prog"></span>
+      </div>
+      <div class="slide-wrap"><div class="slide" id="slide-content"></div></div>
+      <div class="slide-controls">
+        <div class="slide-dots" id="slide-dots"></div>
+        <div class="ctrl-btns">
+          <button class="ctrl-btn ctrl-prev" id="btn-prev" onclick="prevSlide()">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="ctrl-btn ctrl-next" id="btn-next" onclick="nextSlide()">
+            Next
+            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="screen" id="sc-quiz">
+      <div class="viewer-nav">
+        <button class="back-btn" onclick="goHome()">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </button>
+        <span class="viewer-title" id="quiz-title">Knowledge Check</span>
+      </div>
+      <div class="quiz-wrap" id="quiz-content"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="screen" id="sc-profile">
+      <div class="viewer-nav">
+        <button class="back-btn" onclick="goHome()">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </button>
+        <span class="viewer-title">My Profile</span>
+      </div>
+      <div class="profile-wrap" id="profile-content"></div>
+    </div>
+
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="bnav on" id="bn0" onclick="goHome()">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        HOME
+      </button>
+      <button class="bnav" id="bn1" onclick="showQuiz()">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        QUIZ
+      </button>
+      <button class="bnav" id="bn2" onclick="showProfile()">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        PROFILE
+      </button>
+    </nav>
+  </div>
+</div>
+
+<script>
+const MODULES=[
+  {id:"global",icon:"🌍",title:"Global Training",tag:"Introduction",color:"#7B61FF",barColor:"#A78BFA",tagBg:"rgba(123,97,255,.15)",tagColor:"#C4B5FD",duration:"45 min",slides:[
+    {title:"FIFA World Cup 2026™",body:"The biggest World Cup ever — 48 teams, 104 matches across 16 host cities in USA, Canada and Mexico.",pts:["First time 3 countries co-host — USA (11 venues), Canada (2), Mexico (3)","48 teams competing — expanded format for the first time","Opening match: Azteca Stadium, Mexico City — 11 June 2026","Final: MetLife Stadium, New York/New Jersey — 19 July 2026","Potential global TV audience of 1.2 billion viewers"]},
+    {title:"On Location — who we are",body:"On Location is the Official Hospitality Partner of FIFA for FIFA World Cup 2026™.",pts:["Not MATCH Hospitality (FWC22 Qatar) — On Location is the FWC26 partner","Manages all official hospitality: Club FIFA, Suites, Champions Club, Pitchside Lounge","Your direct employer / programme manager for this assignment","Works alongside FIFA, venue teams and staffing agencies — one team"]},
+    {title:"Guest profiles",body:"Guests range from VVIP to general public — each with different service expectations.",pts:["VVIP: FIFA President, Heads of State, FIFA Legends, Government Officials","VIP: FIFA Affiliates, other FIFA-invited guests","Commercial: Partners, Sponsors, Tournament Supporters, Host Cities","Platinum / Elite: once-in-a-lifetime bespoke packages","Reserve: Pitchside Lounge, rows 1-10 closest to the pitch"]},
+    {title:"Guest Experience Mission",body:"Together we will deliver an exceptional guest experience through professional, attentive and personable interactions.",pts:["Make every guest feel welcomed, valued and supported","Remain engaged, culturally aware and approachable at all times","Respond with discretion, empathy and professionalism","Create a positive, inclusive and seamless environment for all guests","Treat every guest as a VIP — regardless of their ticket tier"]},
+    {title:"The 16 host cities",body:"Three countries, 16 cities, one unforgettable tournament.",pts:["USA: New York/NJ, Los Angeles, Dallas, San Francisco, Boston, Miami, Seattle, Atlanta, Kansas City, Philadelphia, Houston","Canada: Toronto (BMO Field), Vancouver (BC Place)","Mexico: Mexico City (Azteca), Guadalajara (Estadio Akron), Monterrey (Estadio BBVA)"]},
+  ]},
+  {id:"bc",icon:"🤝",title:"Behaviour & Culture",tag:"Mandatory",color:"#22C55E",barColor:"#4ADE80",tagBg:"rgba(34,197,94,.15)",tagColor:"#86EFAC",duration:"40 min",slides:[
+    {title:"One team, one standard",body:"While our roles differ, all staff come together as one team to deliver an exceptional FWC26 experience.",pts:["You are part of the show — from arrival to departure, every moment counts","Make every guest feel special — a great impression is your most important task","Start with 'Yes, of course' — be positive, helpful and solution-focused","Take initiative — act early, personalise your approach, go the extra step","Show respect at all times — dignity, warmth and professionalism"]},
+    {title:"Attitude & behaviour",body:"Maintaining the right attitude is the foundation of premium hospitality.",pts:["Listen actively and fully before responding — never assume","Establish a relationship of trust — guests must feel they can rely on you","Be adaptable — every situation is different, no two guests are the same","Arrive and leave your post at the appropriate moment — coordinate with Supervisor","Maintain FWC26 energy right through to the end — passion and vibrance always"]},
+    {title:"Cultural awareness",body:"FWC26 brings together people from 48 nations. Always communicate with respect, awareness and sensitivity.",pts:["Be clear, calm and confident — speak at a controlled volume","Listen first, then respond — never interrupt a guest","Adapt your communication style and pace to each guest","Standard greeting: 'Good afternoon Sir/Madam — welcome to FIFA World Cup 2026™ Hospitality'","If there is a language barrier: use maps, gestures and find a bilingual colleague"]},
+    {title:"Rules at your post",body:"Your professionalism and discipline directly reflect the quality of FWC26 Hospitality.",pts:["STRICTLY FORBIDDEN: smoking, phone use, chewing gum, eating or drinking in front of guests","Never accept tips or take photos with guests or personalities","Remain at your post — no chatting in front of guests","Be available, helpful and polite at all times — to guests and all colleagues","Stay out of guest areas in uniform during your breaks"]},
+    {title:"Zero tolerance",body:"Certain behaviours lead to immediate exclusion from the event.",pts:["Sexual harassment and misconduct: zero tolerance — immediate removal and possible legal action","Discrimination of any kind on any protected characteristic: strictly forbidden","Lending your accreditation to anyone — ever","Being under the influence of drugs or alcohol during your assignment","Stealing, fighting, destroying property or making statements to the press"]},
+  ]},
+  {id:"roles",icon:"⭐",title:"Roles & Operations",tag:"Core",color:"#F97316",barColor:"#FB923C",tagBg:"rgba(249,115,22,.15)",tagColor:"#FDBA74",duration:"55 min",slides:[
+    {title:"Key roles — FIFA nomenclature",body:"Six core frontline roles deliver the guest experience at every hospitality area.",pts:["Wayfinders: navigate guests from PSA to lounges — highest visibility frontline role","Access Control: wristband verification, 4-step process — balance warmth with firmness","Hosts & Hostesses: check-in, HOS ticket scan, wristband issue, gifting","Roamers: proactive support across all areas — no fixed post","Photo Op / Activation: queue management and guest engagement at brand moments","Elite Usher & Concierge: ELITE and Reserve guest specialist — personalised, discreet"]},
+    {title:"Wayfinders — standards",body:"Guests forget directions. They never forget how they were treated.",pts:["Smile before you speak — eye contact within 3 seconds of a guest's arrival","Use open, welcoming body language — never crossed arms or pointing","Stay calm under pressure — project positive energy throughout the entire shift","Standard greeting: 'Good afternoon — welcome to FIFA World Cup 2026™ Hospitality'","Never leave your post without notifying your Supervisor first"]},
+    {title:"Access Control — 4 steps",body:"Every single wristband must be checked. No exceptions.",pts:["Step 1 — Greet: 'Good afternoon — welcome to FIFA World Cup 2026™ Hospitality'","Step 2 — Check: colour, date, zone, authenticity, no damage or tampering","Step 3 — Confirm: 'Thank you — you are all set. Enjoy the match!'","Step 4 — Redirect: 'Your lounge is on Level X — my colleague will guide you'","RED scan (denied): never admit — step aside calmly, investigate and escalate to Supervisor"]},
+    {title:"Guest Journey — end to end",body:"Every touchpoint shapes the guest's memory of FWC26.",pts:["PSA arrival → IP security check → Lounge entry (HOS scan) → In-lounge experience → Seating → Egress","Gifting: ONE GUEST = ONE GIFT — no exceptions without Manager authorisation","Escalation matrix: GEX Manager (gifting/F&B) / Ticket Resolution (ticketing) / Security (behaviour)","Proactive servicing: anticipate needs before guests express them — prevents issues"]},
+    {title:"Leadership roles",body:"Site Lead, Site Coordinator and Lounge Leads run the full daily operation.",pts:["Site Lead: oversees ALL GE staff, escalates to OL GEX Manager — daily call before gates open","Site Coordinator: real-time troubleshooting, staffing coordination and deployment","Lounge / Suite / Village Lead: space readiness, staff briefing, gifting process, guest experience","All Leads attend the daily GEX Manager call before gates open — every match day"]},
+  ]},
+  {id:"day",icon:"📅",title:"Your Day at the Venue",tag:"Practical",color:"#0EA5E9",barColor:"#38BDF8",tagBg:"rgba(14,165,233,.15)",tagColor:"#7DD3FC",duration:"35 min",slides:[
+    {title:"Getting to the venue",body:"Plan your journey before match day — no parking available for any staff.",pts:["Official OL shuttle bus from designated staff hotel — check your stadium book for times","Public transport / metro available in most host cities — allow extra time on match days","VTC rideshare drop-off zones confirmed per venue","Arrive in uniform — 30 minutes before your briefing start time, minimum"]},
+    {title:"Working day schedule",body:"Example based on a 19:00 kick-off match.",pts:["14:00 — Arrive at venue, accreditation check, shift briefing","14:30 — Deploy to working posts, welcome desk setup, gift station prep","16:00 — Gates open, hospitality zones open, HOS scanning begins","19:00 — Kick-off, reduced welcome desk, in-lounge service continues","~21:00 — Final whistle, premium gift distribution, egress support","~22:00 — End of service, kit return, gift count, debrief — mandatory"]},
+    {title:"Operational checklist",body:"Before, during and after every match day.",pts:["Before: complete shift briefing, know your area, collect kit, deploy 30 min early","During: stay groomed, no phone, no food, take notes of all incidents","After: return ALL materials, complete gift count, attend debrief — no exceptions","Breaks: coordinated by Supervisor — never leave post without a replacement"]},
+    {title:"F&B, breaks & wellbeing",body:"Your welfare matters — look after yourself to deliver excellence.",pts:["Meal vouchers provided per shift type — confirmed by Supervisor on match day","Water stations in all BOH areas — drink every 30 minutes minimum","Heat management for outdoor staff: sun protection, shade, rotation","If you feel unwell mid-shift: tell your Supervisor immediately — never push through"]},
+  ]},
+  {id:"tools",icon:"📱",title:"Tools & Technology",tag:"Practical",color:"#A855F7",barColor:"#C084FC",tagBg:"rgba(168,85,247,.15)",tagColor:"#D8B4FE",duration:"30 min",slides:[
+    {title:"Workforce App",body:"Download before your first shift — your digital hub for everything shift-related.",pts:["View your shift schedule, venue and exact deployment area per match day","Receive real-time operational updates pushed by your Supervisor","Digital check-in at arrival and check-out at end of shift — mandatory every day","Contact directory: your Supervisor, Site Lead and GEX Manager all in one place"]},
+    {title:"Zebra PDA Scanner",body:"Used for HOS ticket scanning at hospitality welcome desks.",pts:["GREEN scan = valid — issue wristband and gift voucher, proceed","RED scan = denied — step aside calmly, check ticket manually, escalate","Check battery (minimum 80%) before every shift — charge overnight","Never hand the scanner to a guest or leave it unattended at any time"]},
+    {title:"Radios — Leads & Supervisors only",body:"Hands-on practice is mandatory at venue before Match Day 1.",pts:["Know your assigned channel before every shift — confirmed at pre-shift briefing","Always identify yourself: 'This is [Name], [Post], over'","Emergency call: 'ALL STATIONS — [emergency] at [location], over'","Channel 3 = Security / Emergency — listen only unless you have an emergency"]},
+    {title:"Wristbands — critical material",body:"The wristband is the primary guest access credential to all hospitality areas.",pts:["Wristband colour changes every match day — always check your briefing notes","Place the wristband ON the guest's wrist — never hand it to them to put on","ONE ticket = ONE wristband — no double-issue without Supervisor authorisation","Return ALL leftover wristbands to Supervisor post-match for count reconciliation"]},
+  ]},
+  {id:"hse",icon:"🛡",title:"HSE & Safety",tag:"Mandatory",color:"#E8302A",barColor:"#F87171",tagBg:"rgba(232,48,42,.15)",tagColor:"#FCA5A5",duration:"40 min",slides:[
+    {title:"Health & safety — core principles",body:"Your safety comes first — always, before any guest or task.",pts:["Report every hazard, risk or near-miss to your Supervisor immediately — do not wait","Know the exact location of: emergency exit, fire extinguisher, first aid post, AED, assembly point","If in doubt — do not act alone — report and wait for instruction","Never place yourself in danger to assist a guest — call for qualified help first"]},
+    {title:"Emergency response",body:"Stay calm. Alert your Supervisor. Follow the plan.",pts:["Step 1 — Stay calm: breathe and assess — your calm prevents guest panic","Step 2 — Alert Supervisor: radio location, nature of emergency, number of people affected","Step 3 — Follow protocol: follow venue emergency plan — do not improvise","Step 4 — Assist egress: guide guests to nearest exit calmly if safe to do so","Step 5 — Assemble: go to your designated assembly point — do not re-enter"]},
+    {title:"Active Threat — Run, Hide, Fight",body:"This protocol applies to all 16 venues across USA, Canada and Mexico.",pts:["RUN: if there is an accessible escape route — evacuate immediately, leave all belongings","HIDE: find a room, lock or barricade the door, silence your phone, stay low and quiet","FIGHT: only as a LAST RESORT if your life is in imminent danger — act aggressively","Emergency numbers: 911 (USA & Canada) — 911 or 066 (Mexico)","Hands fully visible when law enforcement arrives — follow all instructions immediately"]},
+    {title:"Zero tolerance — harassment & discrimination",body:"FWC26 is for everyone. Your conduct directly reflects On Location and FIFA.",pts:["Sexual harassment and misconduct: immediate exclusion and possible legal action","Discrimination on any protected characteristic: zero tolerance — always","If it happens to you: report to Supervisor — you will be taken seriously and protected","If you witness it: report immediately — do not ignore or minimise what you saw","Confidentiality is protected throughout any investigation"]},
+  ]},
+];
+
+const QUIZ=[
+  {m:"Global",q:"How many teams compete at FWC26?",opts:["32","40","48","56"],a:2,exp:"FWC26 is the first edition with 48 teams — the biggest World Cup ever."},
+  {m:"Global",q:"Where is the FWC26 Final played?",opts:["SoFi Stadium, LA","AT&T Stadium, Dallas","MetLife Stadium, NY/NJ","Hard Rock Stadium, Miami"],a:2,exp:"The Final is at MetLife Stadium, New York/New Jersey — 19 July 2026."},
+  {m:"Global",q:"Who is the Official Hospitality Partner of FIFA for FWC26?",opts:["MATCH Hospitality","IMG Events","On Location","Sodexo Live"],a:2,exp:"On Location replaced MATCH Hospitality as FIFA's official partner."},
+  {m:"Global",q:"How many host cities are there across all 3 countries?",opts:["12","14","16","18"],a:2,exp:"16 host cities: 11 in USA, 2 in Canada, 3 in Mexico."},
+  {m:"B&C",q:"What should you do within 5 seconds of a guest's arrival?",opts:["Scan their ticket","Acknowledge with eye contact and a warm smile","Ask for their accreditation","Direct them to their seat"],a:1,exp:"The 5-second standard: eye contact, smile and a warm greeting before anything else."},
+  {m:"B&C",q:"Which of these is STRICTLY FORBIDDEN on shift?",opts:["Wearing a watch","Using your personal phone in front of guests","Knowing the match schedule","Asking where guests are from"],a:1,exp:"No phones when guests are present — along with chewing gum, smoking and eating."},
+  {m:"B&C",q:"What leads to IMMEDIATE exclusion from FWC26?",opts:["Arriving 5 minutes late","Accepting a small tip","Sexual harassment","Forgetting your stadium book"],a:2,exp:"Zero tolerance — sexual harassment leads to immediate removal and possible legal action."},
+  {m:"Roles",q:"Which role navigates guests from the PSA to the hospitality lounges?",opts:["Access Control","Hosts & Hostesses","Wayfinders","Roamers"],a:2,exp:"Wayfinders are the most visible frontline role — guiding guests from the outer perimeter."},
+  {m:"Roles",q:"How many steps are in the wristband verification process?",opts:["2","3","4","5"],a:2,exp:"4 steps: Greet → Visually Check → Confirm Access → Redirect if Necessary."},
+  {m:"Roles",q:"If the scanner shows RED (denied), what do you do?",opts:["Let them in and check later","Call Security immediately","Step aside calmly, investigate and escalate to Supervisor","Send guest to back of queue"],a:2,exp:"Never admit on a red scan. Investigate calmly and escalate — never guess."},
+  {m:"Roles",q:"What does ONE GUEST = ONE GIFT mean?",opts:["One gift per lounge per match","Each guest gets exactly one gift — no exceptions without Manager sign-off","Gifts for VIP tier only","Gifts distributed one hour before kick-off"],a:1,exp:"Every guest gets their correct gift — no double-issue without explicit Manager authorisation."},
+  {m:"Roles",q:"For a ticketing problem (denied scan), who do you escalate to?",opts:["OL GEX Manager","Agency Supervisor","Ticket Resolution team","Security"],a:2,exp:"Ticketing issues always go to Ticket Resolution — not Security."},
+];
+
+// STATE
+const S={
+  user:"",
+  avatar:"",
+  progress:{},
+  quizScores:{},
+  curMod:null,
+  curSlide:0,
+  qCur:0,qScore:0,qAnswered:false,
+};
+
+// INIT
+window.addEventListener("load",()=>{
+  setTimeout(()=>{
+    document.getElementById("loading").classList.add("fade");
+    setTimeout(()=>{
+      document.getElementById("loading").style.display="none";
+      document.getElementById("login").classList.add("show");
+    },500);
+  },1800);
+});
+
+document.getElementById("ln-code").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+
+function doLogin(){
+  const name=document.getElementById("ln-name").value.trim();
+  const code=document.getElementById("ln-code").value.trim().toUpperCase();
+  if(!name){alert("Please enter your name.");return;}
+  if(code!=="FWC2026"){alert("Incorrect access code. Try: FWC2026");return;}
+  S.user=name;
+  S.avatar=name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  MODULES.forEach(m=>{S.progress[m.id]=0;});
+  document.getElementById("nav-user").textContent=name.split(" ")[0];
+  document.getElementById("nav-avatar").textContent=S.avatar;
+  document.getElementById("hero-name").textContent=name.split(" ")[0];
+  document.getElementById("login").classList.remove("show");
+  document.getElementById("app").classList.add("show");
+  buildHome();
+}
+
+function buildHome(){
+  updateHeroStats();
+  const el=document.getElementById("modules-list");
+  el.innerHTML=MODULES.map(m=>{
+    const p=S.progress[m.id]||0;
+    const qs=S.quizScores[m.id];
+    const status=p>=100?"DONE":p>0?"IN PROGRESS":"START";
+    const chipStyle=p>=100?"background:rgba(34,197,94,.15);color:#86EFAC":p>0?"background:rgba(123,97,255,.15);color:#C4B5FD":"background:rgba(255,255,255,.06);color:#888";
+    return`<div class="mod-card" onclick="openMod('${m.id}')">
+      <div class="mod-icon-wrap" style="background:${m.tagBg}">${m.icon}</div>
+      <div class="mod-info">
+        <div class="mod-name" style="color:${m.color}">${m.title}</div>
+        <div class="mod-meta">${m.duration} · ${m.slides.length} slides${qs!=null?` · Quiz: ${qs}%`:""}</div>
+        <div class="mod-prog"><div class="mod-bar" style="width:${p}%;background:${m.barColor}"></div></div>
+      </div>
+      <span class="mod-chip" style="${chipStyle}">${status}</span>
+    </div>`;
+  }).join("");
+}
+
+function updateHeroStats(){
+  const done=MODULES.filter(m=>(S.progress[m.id]||0)>=100).length;
+  const totalProg=Math.round(MODULES.reduce((a,m)=>a+(S.progress[m.id]||0),0)/MODULES.length);
+  const scores=Object.values(S.quizScores).filter(v=>v!=null);
+  const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+"%":"—";
+  document.getElementById("stat-done").textContent=done+"/"+MODULES.length;
+  document.getElementById("stat-pct").textContent=totalProg+"%";
+  document.getElementById("stat-quiz").textContent=avg;
+}
+
+function openMod(id){
+  S.curMod=MODULES.find(m=>m.id===id);
+  S.curSlide=0;
+  document.getElementById("viewer-title").textContent=S.curMod.title;
+  showScreen("sc-module");
+  renderSlide();
+}
+
+function renderSlide(){
+  const m=S.curMod, sl=m.slides[S.curSlide], total=m.slides.length;
+  document.getElementById("viewer-prog").textContent=`${S.curSlide+1} / ${total}`;
+  const p=Math.round((S.curSlide+1)/total*100);
+  if((S.progress[m.id]||0)<p)S.progress[m.id]=p;
+  document.getElementById("slide-dots").innerHTML=m.slides.map((_,i)=>
+    `<div class="sdot${i===S.curSlide?" on":""}"></div>`).join("");
+  document.getElementById("slide-content").innerHTML=`
+    <span class="slide-tag" style="background:${m.tagBg};color:${m.tagColor}">${m.tag}</span>
+    <div class="slide-title" style="color:${m.color}">${sl.title}</div>
+    <div class="slide-body">${sl.body}</div>
+    <div class="slide-points">
+      ${sl.pts.map(p=>`<div class="slide-pt">
+        <div class="pt-dot" style="background:${m.tagBg}">
+          <svg viewBox="0 0 8 8"><circle cx="4" cy="4" r="3" fill="${m.barColor}"/></svg>
+        </div>
+        <span>${p}</span>
+      </div>`).join("")}
+    </div>`;
+  document.getElementById("btn-prev").disabled=S.curSlide===0;
+  const isLast=S.curSlide===total-1;
+  const nb=document.getElementById("btn-next");
+  if(isLast){
+    nb.className="ctrl-btn ctrl-quiz";
+    nb.innerHTML='Take quiz <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5"><polyline points="9 18 15 12 9 6"/></svg>';
+  }else{
+    nb.className="ctrl-btn ctrl-next";
+    nb.innerHTML='Next <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5"><polyline points="9 18 15 12 9 6"/></svg>';
+  }
+}
+
+function nextSlide(){
+  if(S.curSlide<S.curMod.slides.length-1){S.curSlide++;renderSlide();}
+  else{S.progress[S.curMod.id]=100;startQuiz();}
+}
+function prevSlide(){if(S.curSlide>0){S.curSlide--;renderSlide();}}
+
+function startQuiz(){
+  S.qCur=0;S.qScore=0;S.qAnswered=false;
+  showScreen("sc-quiz");
+  renderQ();
+}
+function showQuiz(){S.qCur=0;S.qScore=0;S.qAnswered=false;showScreen("sc-quiz");setNav(1);renderQ();}
+
+function renderQ(){
+  const el=document.getElementById("quiz-content");
+  if(S.qCur>=QUIZ.length){renderResult(el);return;}
+  const q=QUIZ[S.qCur];
+  const pct=Math.round(S.qCur/QUIZ.length*100);
+  const mc={Global:"rgba(123,97,255,.2)",BC:"rgba(34,197,94,.2)","B&C":"rgba(34,197,94,.2)",Roles:"rgba(249,115,22,.2)"};
+  const tc={Global:"#C4B5FD","B&C":"#86EFAC",Roles:"#FDBA74"};
+  el.innerHTML=`<div class="qcard">
+    <div class="q-top">
+      <span class="q-mod-tag" style="background:${mc[q.m]||"rgba(255,255,255,.1)"};color:${tc[q.m]||"#fff"}">${q.m}</span>
+      <span class="q-count">${S.qCur+1} / ${QUIZ.length}</span>
+    </div>
+    <div class="q-pbar"><div class="q-pfill" style="width:${pct}%"></div></div>
+    <div class="q-text">${q.q}</div>
+    <div class="q-options">${q.opts.map((o,i)=>`<button class="qopt" data-i="${i}">${o}</button>`).join("")}</div>
+    <div id="qfb"></div>
+    <div class="q-foot">
+      <span class="q-score-label">Score: ${S.qScore} / ${S.qCur}</span>
+      <button id="qnxt" style="display:none" class="ctrl-btn ctrl-next" onclick="qNext()">Next <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+  </div>`;
+  el.querySelectorAll(".qopt").forEach(b=>b.addEventListener("click",()=>qPick(b)));
+}
+
+function qPick(btn){
+  if(S.qAnswered)return;
+  S.qAnswered=true;
+  const q=QUIZ[S.qCur];
+  const chosen=parseInt(btn.dataset.i),ok=chosen===q.a;
+  if(ok)S.qScore++;
+  document.querySelectorAll(".qopt").forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.a)b.className="qopt reveal";
+    if(i===chosen&&!ok)b.className="qopt wrong";
+    if(i===chosen&&ok)b.className="qopt correct";
+  });
+  document.getElementById("qfb").innerHTML=
+    `<div class="q-feedback ${ok?"ok":"ko"}">${ok?"✓ Correct!":"✗ Incorrect."} ${q.exp}</div>`;
+  document.getElementById("qnxt").style.display="inline-flex";
+}
+
+function qNext(){S.qCur++;S.qAnswered=false;renderQ();}
+
+function renderResult(el){
+  const pct=Math.round(S.qScore/QUIZ.length*100);
+  const pass=pct>=80;
+  if(S.curMod)S.quizScores[S.curMod.id]=pct;
+  el.innerHTML=`<div class="result-wrap">
+    <div class="result-circle" style="border-color:${pass?"var(--lime)":"var(--muted)"}">
+      <div class="result-num" style="color:${pass?"var(--lime)":"var(--muted)"}">${S.qScore}</div>
+      <div class="result-denom">/ ${QUIZ.length}</div>
+    </div>
+    <div class="result-pct">${pct}%</div>
+    <div class="result-msg">${pass?"Excellent — you are ready for match day!":"Review the modules and try again before your shift."}</div>
+    ${pass?`<div class="cert-card">
+      <div class="cert-stripe"></div>
+      <div class="cert-icon">🏆</div>
+      <div class="cert-eyebrow">CERTIFICATE OF COMPLETION</div>
+      <div class="cert-name">${S.user}</div>
+      <div class="cert-role">FIFA World Cup 2026™ — On Location Training</div>
+      <div class="cert-badge">PASSED · ${pct}%</div>
+    </div>`:""}
+    <div class="result-btns">
+      <button class="r-btn r-btn-${pass?"secondary":"primary"}" onclick="S.qCur=0;S.qScore=0;S.qAnswered=false;renderQ()">Retry quiz</button>
+      <button class="r-btn r-btn-${pass?"primary":"secondary"}" onclick="goHome()">Back to home</button>
+    </div>
+  </div>`;
+  updateHeroStats();
+}
+
+function showProfile(){
+  showScreen("sc-profile");setNav(2);
+  const el=document.getElementById("profile-content");
+  const done=MODULES.filter(m=>(S.progress[m.id]||0)>=100).length;
+  const totalProg=Math.round(MODULES.reduce((a,m)=>a+(S.progress[m.id]||0),0)/MODULES.length);
+  const scores=Object.values(S.quizScores).filter(v=>v!=null);
+  const avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+"%":"—";
+  el.innerHTML=`
+    <div class="profile-hero">
+      <div class="profile-av">${S.avatar}</div>
+      <div>
+        <div class="profile-name">${S.user}</div>
+        <div class="profile-role">Hospitality Staff — FWC26</div>
+        <div class="profile-venue">On Location Official Training</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="v">${done}/${MODULES.length}</div><div class="l">Modules done</div></div>
+      <div class="stat-box"><div class="v">${totalProg}%</div><div class="l">Overall progress</div></div>
+      <div class="stat-box"><div class="v">${scores.length||0}</div><div class="l">Quizzes taken</div></div>
+      <div class="stat-box"><div class="v">${avg}</div><div class="l">Quiz average</div></div>
+    </div>
+    <div class="prog-section-title">Module progress</div>
+    <div class="prog-list">
+      ${MODULES.map(m=>{
+        const p=S.progress[m.id]||0;
+        const qs=S.quizScores[m.id];
+        return`<div class="prog-row">
+          <div class="prog-icon">${m.icon}</div>
+          <div class="prog-info">
+            <div class="prog-title">${m.title}${qs!=null?` <span style="font-size:11px;color:${qs>=80?"var(--lime)":"var(--muted)"};font-weight:600">· Quiz ${qs}%</span>`:""}</div>
+            <div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:${p}%;background:${m.barColor}"></div></div>
+          </div>
+          <span class="prog-pct" style="color:${m.barColor}">${p}%</span>
+        </div>`;
+      }).join("")}
+    </div>`;
+}
+
+function goHome(){showScreen("sc-home");setNav(0);buildHome();}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");}
+function setNav(i){document.querySelectorAll(".bnav").forEach((b,j)=>b.classList.toggle("on",i===j));}
+</script>
+</body>
+</html>
